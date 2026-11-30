@@ -7,15 +7,15 @@ This is your repository for the CMS22301 assessment: the **Smart Vitals Intellig
 Work through the list in order and tick each box as you go.
 
 ## Before your Week 8 session
-- [ ] **Read the brief**, then open `docs/requirements-checklist.md`: every requirement you must meet, in one table.
-- [ ] **Plan your data** (`data/DATA_CARD.md`): your own simulator, or an open, anonymised dataset. **Never real patient data.**
-- [ ] **Write your design plan** in `docs/design-plan.md` (or on the design plan form) and hand it in.
-- [ ] **Run `notebooks/01_first_model.ipynb`**: a baseline, a first model tested on unseen patients, a saved model.
-- [ ] **Fill in ADR 1** (`docs/adr/0001-first-model.md`) and start your **assumptions log** (`docs/assumptions.md`).
-- [ ] **Log your week** in `docs/progress-log.md`, then commit and push.
+- [x] **Read the brief**, then open `docs/requirements-checklist.md`: every requirement you must meet, in one table.
+- [x] **Plan your data** (`data/DATA_CARD.md`): your own simulator, or an open, anonymised dataset. **Never real patient data.**
+- [x] **Write your design plan** in `docs/design-plan.md` (or on the design plan form) and hand it in.
+- [x] **Run `notebooks/01_first_model.ipynb`**: a baseline, a first model tested on unseen patients, a saved model.
+- [x] **Fill in ADR 1** (`docs/adr/0001-first-model.md`) and start your **assumptions log** (`docs/assumptions.md`).
+- [x] **Log your week** in `docs/progress-log.md`, then commit and push.
 
 ## Every week after that
-- [ ] Reach that week's milestone (see *Starting your Smart Vitals project*), tick off requirements in the checklist, add one line to the progress log, and commit at least once.
+- [x] Reach that week's milestone (see *Starting your Smart Vitals project*), tick off requirements in the checklist, add one line to the progress log, and commit at least once.
 
 ## What is where
 

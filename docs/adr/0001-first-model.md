@@ -1,6 +1,6 @@
 # ADR 1: My first model, and the baseline it must beat
 
-**Status:** proposed
+**Status:** accepted (confirmed by ADR 6)
 **Date:** 10 Nov 2026
 
 ## Context
