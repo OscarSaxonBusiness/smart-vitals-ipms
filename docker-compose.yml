@@ -1,35 +1,51 @@
-# Smart Vitals. Start: docker compose up --build   Stop: docker compose down
+# Smart Vitals, locked. First: python -m tools.create_users   Then: docker compose up --build   Dashboard: http://localhost:8080
+# Secrets come from .env (SECRET_KEY, DASHBOARD_SECRET, SEED_PASSWORD) and from files in secrets/. Neither is in Git or in an image.
 services:
   api:
     build: {context: ., dockerfile: app/Dockerfile}
     ports:
-      - "8000:8000"  # my port -> container port 8000
+      - "8000:8000"        # your port 8000 -> container port 8000
     environment:
-      CHECK_ACCESS: "on"   # R5: clinicians see only their own patients
+      SECRET_KEY: ${SECRET_KEY:?run python -m tools.create_users first}   # signs tokens; only the API knows it
+      USERS_PATH: /run/secrets/users                                       # roles and password fingerprints
+      TOKEN_MINUTES: "15"                                                  # how long a clinician's log-in lasts
+    secrets: [users]     # the accounts file (password fingerprints only)
     volumes:
-      - vitals-data:/data  # readings survive a restart
-    healthcheck:           # is the API answering GET /health?
+      - vitals-data:/data  # readings, alerts and the access log survive a restart
+    healthcheck:
       test: ["CMD", "python", "-m", "app.healthcheck"]
       interval: 5s
       retries: 10
 
-  simulator:
-    build: {context: ., dockerfile: simulator/Dockerfile}
+  dashboard:
+    build: {context: ., dockerfile: dashboard/Dockerfile}
+    ports:
+      - "8080:8080"        # open http://localhost:8080 and log in
     environment:
-      API_URL: http://api:8000   # a service name is its address
-      MINUTES: "30"
-      FAULTS: "on"
+      API_URL: http://api:8000
+      REFRESH_SECONDS: "10"
+      DASHBOARD_SECRET: ${DASHBOARD_SECRET:?run python -m tools.create_users first}   # signs the log-in cookie
     depends_on:
       api: {condition: service_healthy}
 
-  dashboard:               # R5, R8, R10: the clinician dashboard -> http://localhost:8501
-    build: {context: ., dockerfile: dashboard/Dockerfile}
-    ports:
-      - "8501:8501"
+  simulator:
+    build: {context: ., dockerfile: simulator/Dockerfile}
     environment:
       API_URL: http://api:8000
+      MINUTES: "30"
+      FAULTS: "on"
+      APP_V2: "on"
+      SEED_LIMITS: "on"
+      SEED_PASSWORD: ${SEED_PASSWORD:-}            # C01's demo password, to set P004's and P012's limits
+      DEVICE_KEYS_PATH: /run/secrets/device_keys   # each phone logs in with its own key
+      SPEED: "0.2"
+    secrets: [device_keys]   # each phone's own key
     depends_on:
       api: {condition: service_healthy}
+
+secrets:                   # files mounted read-only at /run/secrets/<name>, only into the services that list them
+  users: {file: ./secrets/users.json}
+  device_keys: {file: ./secrets/device_keys.json}
 
 volumes:
   vitals-data:

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block where %}<a href="/">back to my patients</a>{% endblock %}
+{% block body %}
+<h2>The API said no ({{ code }})</h2>
+<div class="card"><p>{{ body }}</p><p class="muted">403: you may not see this patient: only their own clinician may (requirement 5). The refusal is in the access log. 503: the dashboard cannot reach the API, so nothing here can be trusted until it can.</p></div>
+{% endblock %}

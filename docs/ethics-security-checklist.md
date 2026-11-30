@@ -1,27 +1,28 @@
 # Ethics, security, privacy and sustainability checklist (Output 3, LO3)
 
-Go through this now, and again before you hand in. Each item needs a sentence in your report: what the risk is, and what your design does about it.
+Each item: the risk, and what my design does about it. Checked 30 November 2026, after merging Milestones 2 and 3.
 
 ## Data protection (R5, R7)
-- [ ] No real patient data anywhere: simulated, synthetic or open and anonymised only.
-- [ ] Health data is *special category* data under UK GDPR. Which principles would a real MedLink system have to meet (lawful basis, data minimisation, storage limitation, security)?
-- [ ] Do I collect only the data the system needs?
-- [ ] How long are readings and alerts kept, and who can delete them?
+- [x] **No real patient data anywhere.** Every patient, clinician and reading is simulated (`data/DATA_CARD.md`). The repository and Docker images contain no personal data, and `.gitignore` / `.dockerignore` keep the database (`*.db`) and `.env` out.
+- [x] **Health data is special category data under UK GDPR** (ICO, no date). A real MedLink system would need a lawful basis under Article 6 (e.g. public task) plus an Article 9 condition (provision of health care), a data protection impact assessment, and contracts with any cloud provider. The ICO notes its guidance is being reviewed after the Data (Use and Access) Act 2025, so a real deployment would check the current version.
+- [x] **Data minimisation.** The system stores only what classification and trends need: an ID, a time and six vitals. No names, addresses or NHS numbers; patients are pseudonymous IDs (P001).
+- [ ] **Storage limitation.** Readings and alerts are kept indefinitely in the prototype. A real system needs a retention period (e.g. delete raw readings after the care episode, keep alerts in the clinical record) and a named owner who can delete. Stated as a limitation.
 
 ## Security (R5)
-- [ ] Clinicians log in, and can see only their own patients. A patient view shows only that patient. Tested?
-- [ ] Passwords are stored hashed, never in plain text; keys live in `.env`, not in the repository.
-- [ ] Traffic between parts is encrypted (HTTPS, MQTT over TLS), or I explain why not in a prototype.
-- [ ] Is there a log of who viewed or changed what?
-- [ ] Where could someone attack the system: the feed, the API, the model, the dashboard? (Week 10)
+Full detail: `docs/threat-model.md` (STRIDE) and ADR 5.
+- [x] **Clinicians log in, and see only their own patients.** Every API call needs a token the API signed (15 minutes); `can_access` checks the role, then ownership. Another clinician's patient: 403; no token or the old `X-Clinician-ID` header: 401. Phones may only send for their own patient. Tested: Week 10 tests and `tools.try_the_doors` (17 of 17). There is no patient view.
+- [x] **Passwords are stored hashed, never in plain text:** PBKDF2-SHA256, 600,000 rounds (OWASP's minimum), a salt each, compared in constant time. `SECRET_KEY`, the dashboard secret, the password fingerprints and the phones' keys live in `.env` and `secrets/`, which are in `.gitignore` and `.dockerignore`, and are given only to the containers that need them.
+- [ ] **Encryption in transit.** Plain HTTP inside Docker on one laptop. Before a pilot: TLS on every hop.
+- [x] **A log of who viewed or changed what.** Every limit change is in the audit log (who comes from the token, with a required reason, before and after); every log-in and refusal is in the access log, which only admins can read.
+- [x] **Where could someone attack it?** The feed, the API, the model and the dashboard are each covered in the STRIDE table. The model file's SHA-256 is checked before it is loaded, so a swapped model stops the API.
 
 ## Safety and fairness
-- [ ] Missed Critical (no alert) versus false alarm (alarm fatigue): which does my design favour, and why?
-- [ ] Does the model work as well for every risk group, and for patients with and without diabetes?
-- [ ] Does the clinician see how sure the model is, and why it raised an alert? The clinician, not the model, decides.
-- [ ] Does my report say clearly that this is a prototype, not a medical device?
+- [x] **Missed Critical versus false alarm.** My design favours catching Critical readings (assumption A3): the forest has `class_weight="balanced"` and the best recall for Critical (0.895 over 5 folds), and the rule safety net pages single-vital emergencies the model misses. End to end, Critical readings with no page fell from 28 (model only) to 1, while false pages stayed at 3. Personal ranges turn "unusual but normal for this patient" readings into reviews instead of pages, which cuts alarm fatigue without silencing a breach of the patient's own limits. Duplicates never cause a second page, and glitches are rejected before the model.
+- [x] **Does the model work as well for every group?** Across 5 folds: risk level 1 / 2 / 3 = 0.902 / 0.893 / 0.887; no diabetes 0.906, diabetes 0.880 (`docs/results/model_comparison.md`). On the trust scorecard's single split the gap is wider: diabetes 0.690 against 0.933 (only 29 Critical readings, so one reading moves it by 3 points). Patients with diabetes and higher risk are the ones who need it most, so the safety net pages any glucose below 70 or above 300 whatever the model says, and a pilot should report recall per group every week. Groups that matter in real life (skin tone affects pulse oximeter SpO2 readings: Sjoding et al., 2020; sex; age) are not in my simulated data, so I cannot test them.
+- [x] **Does the clinician see why an alert fired?** Each alert shows its reason ("model: Critical", "own limits: spo2", "safety net: glucose"), the vitals, and the trend charts with pages marked and the patient's own range shaded. The trust scorecard checks how often the model is right when it is at least 80% sure (97%), but the dashboard does not show the model's certainty yet; that is a next step. The clinician, not the model, decides what to do.
+- [x] **Prototype, not a medical device.** Stated in the README and on the dashboard log-in page ("All patients and data are simulated"). A real product would need MHRA medical device registration and clinical safety standards (DCB0129/DCB0160).
 
 ## Sustainability and society
-- [ ] Roughly how much computing do training and running my system use? Could the edge, a smaller model or less frequent retraining do the job (Weeks 6 and 7)?
-- [ ] Who could be left out: patients without a smartphone, good signal or digital skills?
-- [ ] Have I declared where and how I used AI tools?
+- [x] **Computing used.** Training takes seconds on a laptop; the whole API answers in a median 14.7 ms, of which the forest takes about 10 ms. For a 500-patient pilot the Week 11 estimate (with illustrative wattages) puts the model at about 1% of the server's energy, so where the server runs (and sharing one) matters far more than the model choice. The forest (5.3 MB) is the largest model I tried. A decision tree (7 KB, ~1 ms) or logistic regression could run on the phone with less energy, at the cost of more missed Critical readings (49 and 60 against 22). Retraining is only needed when the labels or patients change, not continuously. Sending only valid readings, and only when needed, cut messages by 39% in my Week 6 work.
+- [x] **Who could be left out?** Patients without a smartphone, good signal, or confidence with technology, which often means older and poorer patients, who are also higher risk. MedLink would need a loaned gateway device, a non-smartphone option, and phone support.
+- [x] **AI tools declared.** See "Use of AI tools" in the README.

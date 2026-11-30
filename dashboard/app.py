@@ -1,154 +1,180 @@
-"""Smart Vitals clinician dashboard (R5 log-in, R1 risk groups, R8 trends, R4 alerts, R10 thresholds).
+"""Smart Vitals clinician dashboard (Week 10: clinicians log in). A separate service: it only ever asks the API.
 
-Run on your own computer (with the API running):   streamlit run dashboard/app.py
-In Docker it starts with the rest of the system:    docker compose up --build   ->  http://localhost:8501
+Run it on your own computer, with the API running:   python -m dashboard.app
+Then open:                                           http://localhost:8080   and log in (see secrets/demo_passwords.txt)
+
+Settings (environment variables; on your own machine they come from .env):
+  API_URL           where the API is                                   (default: http://localhost:8000)
+  REFRESH_SECONDS   how often the clinician's page asks again           (default: 10)
+  DASHBOARD_SECRET  signs the log-in cookie. REQUIRED, at least 32 characters, never in Git
+  PORT              the port to listen on                               (default: 8080)
+
+How log-in works: the dashboard sends the username and password to the API's /login and keeps the token it gets back
+in a signed cookie (Flask's session). Every request to the API carries that token. The dashboard never sees a
+password fingerprint, a patient it may not see, or the database. When the token runs out (15 minutes), the API says
+401 and the dashboard asks the clinician to log in again.
 """
+import io
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # so "dashboard.accounts" imports from any folder
-
-import altair as alt
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import pandas as pd
 import requests
-import streamlit as st
+from flask import Flask, Response, redirect, render_template, request, session, url_for
 
-from dashboard.accounts import check_login, display_name
+ROOT = Path(__file__).resolve().parents[1]
+for line in (ROOT / ".env").read_text().splitlines() if (ROOT / ".env").exists() else []:      # running on your own machine
+    if "=" in line and not line.lstrip().startswith("#"):
+        os.environ.setdefault(line.split("=", 1)[0].strip(), line.split("=", 1)[1].strip())
 
-API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
-VITALS = {"heart_rate": "Heart rate (bpm)", "spo2": "SpO2 (%)", "systolic_bp": "Systolic BP (mmHg)",
-          "temperature": "Temperature (°C)"}
-VITAL_NAMES = {"heart_rate": "Heart rate", "spo2": "SpO2", "systolic_bp": "Systolic", "diastolic_bp": "Diastolic",
-               "temperature": "Temp", "glucose": "Glucose"}
-GROUP_BADGE = {"High": "High", "Medium": "Medium", "Low": "Low"}
-STATUS_BADGE = {"Critical": "Critical", "Warning": "Warning", "Normal": "Normal", None: "No readings"}
-COLOURS = {"High": "#C0392B", "Critical": "#C0392B", "Medium": "#B9770E", "Warning": "#B9770E",
-           "Low": "#1E8449", "Normal": "#1E8449"}       # colour always sits next to the word, never on its own
-
-st.set_page_config(page_title="Smart Vitals", layout="wide")
+API_URL = os.environ.get("API_URL", "http://localhost:8000")
+REFRESH_SECONDS = int(os.environ.get("REFRESH_SECONDS", 10))
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
 
 
-def api(method, path, **kwargs):
-    """Every call carries the logged-in clinician's ID, so the API can enforce R5 as well."""
-    headers = {"X-Clinician-ID": st.session_state["clinician"]}
+class LoggedOut(Exception):
+    """The API said 401: no token, or it has run out."""
+
+
+def http_fetch(method, path, token, json=None):
+    """Ask the API, with this clinician's token. Returns (status code, JSON body). If the API cannot be reached: 503."""
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        reply = requests.request(method, f"{API_URL}{path}", headers=headers, timeout=5, **kwargs)
-    except requests.RequestException:
-        st.error(f"Cannot reach the API at {API_URL}. Is it running?")
-        st.stop()
-    if reply.status_code == 403:
-        st.error("You are not allowed to see this patient.")
-        st.stop()
-    return reply
+        reply = requests.request(method, f"{API_URL}{path}", json=json, headers=headers, timeout=5)
+        return reply.status_code, reply.json()
+    except requests.exceptions.RequestException:
+        return 503, {"outcome": "the dashboard cannot reach the API", "api": API_URL}
 
 
-# ---- Log-in (R5) ----------------------------------------------------------------------------------
-if "clinician" not in st.session_state:
-    st.title("Smart Vitals")
-    st.caption("Clinician log-in. All patients and data are simulated.")
-    with st.form("login"):
-        clinician_id = st.text_input("Clinician ID", placeholder="C01")
-        password = st.text_input("Password", type="password")
-        if st.form_submit_button("Log in"):
-            if check_login(clinician_id, password):
-                st.session_state["clinician"] = clinician_id.strip().upper()
-                st.rerun()
-            st.error("Wrong clinician ID or password.")
-    st.stop()
+def series(history, vital):
+    """The values of one vital, in time order. A missing value becomes NaN ("not a number"): the chart shows a gap."""
+    return [r.get(vital) if r.get(vital) is not None else float("nan") for r in history]
 
-me = st.session_state["clinician"]
-with st.sidebar:
-    st.write(f"Logged in as **{display_name(me)}** ({me})")
-    if st.button("Log out"):
-        st.session_state.clear()
-        st.rerun()
-    page = st.radio("View", ["My patients", "Alerts"])
 
-# ---- My patients (R1, R5) -------------------------------------------------------------------------
-my_patients = api("GET", "/patients", params={"clinician": me}).json()
+def create_app(fetch=http_fetch, secret=None):
+    """fetch is how the dashboard talks to the API: over HTTP normally, or straight to a test client in the tests."""
+    app = Flask(__name__)
+    app.secret_key = secret or os.environ.get("DASHBOARD_SECRET", "")
+    if len(app.secret_key) < 32:
+        raise RuntimeError("DASHBOARD_SECRET is missing or shorter than 32 characters: run  python -m tools.create_users")
+    app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")   # scripts cannot read it; other sites cannot send it
 
-if page == "Alerts":
-    st.header("Alerts")
-    alerts = api("GET", "/alerts", params={"clinician": me}).json()
-    if not alerts:
-        st.info("No alerts yet.")
-    else:
-        table = pd.DataFrame([{"Time": a["time"], "Patient": a["patient_id"], "Type": a["status"],
-                               "Reason": a.get("reason", "model: Critical"),
-                               **{VITAL_NAMES.get(k, k): v for k, v in a["vitals"].items()}} for a in alerts])
-        table = table.sort_values("Time", ascending=False)
-        c1, c2 = st.columns(2)
-        c1.metric("Critical alerts", int((table["Type"] == "Critical").sum()))
-        c2.metric("Threshold alerts", int((table["Type"] == "Threshold").sum()))
-        st.dataframe(table, hide_index=True, use_container_width=True)
-    st.stop()
+    def ask(method, path, json=None):
+        """Ask the API as the logged-in clinician. A 401 means the log-in has run out."""
+        code, body = fetch(method, path, session.get("token"), json=json)
+        if code == 401:
+            raise LoggedOut()
+        return code, body
 
-st.header("My patients")
-order = {"High": 0, "Medium": 1, "Low": 2}
-overview = pd.DataFrame([{"Patient": p["patient_id"], "Risk": GROUP_BADGE[p["risk_group"]], "Points": p["risk_points"],
-                          "Age": p["age"], "Conditions": ", ".join(p["conditions"]) or "none",
-                          "Latest": STATUS_BADGE[p["latest_status"]], "Critical alerts": p["critical_alerts"],
-                          "_order": order[p["risk_group"]]} for p in my_patients])
-overview = overview.sort_values(["_order", "Patient"]).drop(columns="_order")
-colour = lambda value: f"color: {COLOURS[value]}; font-weight: 600" if value in COLOURS else ""
-st.dataframe(overview.style.map(colour, subset=["Risk", "Latest"]), hide_index=True, use_container_width=True)
-st.caption("Risk group = condition points + 1 if aged 75+ + 2 if 3 or more Critical alerts. 0–1 Low, 2–3 Medium, 4+ High.")
+    @app.errorhandler(LoggedOut)
+    def logged_out(error):
+        session.clear()
+        return redirect(url_for("login", message="Please log in (your log-in has run out, or you were not logged in)."))
 
-# ---- One patient: trends (R8, R6) and thresholds (R10) --------------------------------------------
-pid = st.selectbox("Open a patient", overview["Patient"])
-patient = next(p for p in my_patients if p["patient_id"] == pid)
-st.subheader(f"{pid} · {patient['risk_group']} risk · age {patient['age']}")
+    @app.context_processor
+    def who_is_here():
+        return {"me": session.get("who")}
 
-history = pd.DataFrame(api("GET", f"/patients/{pid}/readings").json())
-limits = api("GET", f"/patients/{pid}/thresholds").json()
-thresholds = limits["thresholds"]
+    @app.get("/")
+    def start():
+        if session.get("who"):
+            return redirect(url_for("clinician", cid=session["who"]))
+        return redirect(url_for("login"))
 
-tab_trends, tab_thresholds = st.tabs(["Trends", "Alert thresholds"])
-with tab_trends:
-    if history.empty:
-        st.info("No readings for this patient yet. Start the simulator.")
-    else:
-        history["time"] = pd.to_datetime(history["time"])
-        counts = history["status"].value_counts()
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Normal", int(counts.get("Normal", 0)))
-        c2.metric("Warning", int(counts.get("Warning", 0)))
-        c3.metric("Critical", int(counts.get("Critical", 0)))
-        columns = st.columns(2)
-        for i, (vital, label) in enumerate(VITALS.items()):
-            data = history[["time", vital, "status"]].dropna()
-            line = alt.Chart(data).mark_line(strokeWidth=2, color="#3D5F8C").encode(
-                x=alt.X("time:T", title=None), y=alt.Y(f"{vital}:Q", title=label, scale=alt.Scale(zero=False)),
-                tooltip=["time:T", alt.Tooltip(f"{vital}:Q", title=label), "status:N"])
-            critical = alt.Chart(data[data["status"] == "Critical"]).mark_point(
-                size=80, filled=True, color="#C0392B", shape="diamond").encode(x="time:T", y=f"{vital}:Q",
-                tooltip=["time:T", alt.Tooltip(f"{vital}:Q", title=label), "status:N"])
-            layers = [line, critical]
-            if vital in thresholds:                                              # the clinician's own limits
-                rules = pd.DataFrame({"limit": thresholds[vital]})
-                layers.append(alt.Chart(rules).mark_rule(strokeDash=[4, 4], color="#7A6418").encode(y="limit:Q"))
-            columns[i % 2].altair_chart(alt.layer(*layers).properties(height=220), use_container_width=True)
-        st.caption("Line = reading · red diamond = Critical · dashed lines = your alert thresholds")
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        if request.method == "GET":
+            return render_template("login.html", message=request.args.get("message", ""))
+        code, body = fetch("POST", "/login", None, json={"username": request.form.get("username", "").strip(),
+                                                          "password": request.form.get("password", "")})
+        if code != 200:
+            message = {401: "Wrong username or password.", 429: "Too many wrong passwords: this account is locked for a while.",
+                       503: "The dashboard cannot reach the API."}.get(code, f"Log-in failed ({code}).")
+            return render_template("login.html", message=message), code
+        if body.get("role") != "clinician":
+            return render_template("login.html", message="This dashboard is for clinicians."), 403
+        session.clear()
+        session["token"], session["who"] = body["token"], request.form["username"].strip()
+        return redirect(url_for("clinician", cid=session["who"]))
 
-with tab_thresholds:
-    st.write("Set limits for this patient. A reading outside them raises a **threshold alert**, "
-             "even when the model says Normal. Leave a vital unticked to use the model only.")
-    with st.form("thresholds"):
-        new = {}
-        for vital, label in VITALS.items():
-            current = thresholds.get(vital)
-            low, high = current or limits["defaults"][vital]
-            c1, c2, c3 = st.columns([2, 1, 1])
-            use = c1.checkbox(label, value=current is not None, key=f"use_{vital}")
-            low = c2.number_input("Low", value=float(low), key=f"low_{vital}")
-            high = c3.number_input("High", value=float(high), key=f"high_{vital}")
-            if use:
-                new[vital] = [low, high]
-        if st.form_submit_button("Save thresholds"):
-            reply = api("PUT", f"/patients/{pid}/thresholds", json=new)
-            if reply.status_code == 200:
-                st.success("Saved.")
-                st.rerun()
-            else:
-                st.error("; ".join(reply.json().get("problems", ["Could not save."])))
+    @app.get("/logout")
+    def logout():
+        session.clear()                                 # forget the token and who is logged in
+        return redirect(url_for("login", message="You have logged out."))
+
+    @app.get("/clinician/<cid>")
+    def clinician(cid):
+        code, patients = ask("GET", f"/patients?clinician={cid}")
+        if code != 200:
+            return render_template("problem.html", code=code, body=patients), code
+        for p in patients:
+            p["no_oxygen"] = p["missing_spo2"] is not None and p["missing_spo2"] > 0.5
+        _, alerts = ask("GET", f"/alerts?clinician={cid}")
+        return render_template("clinician.html", cid=cid, patients=patients, alerts=list(reversed(alerts))[:25],
+                               pages=sum(a["level"] == "page" for a in alerts), refresh=REFRESH_SECONDS)
+
+    @app.get("/patient/<pid>")
+    def patient(pid):
+        code, history = ask("GET", f"/patients/{pid}/readings")
+        if code != 200:
+            return render_template("problem.html", code=code, body=history), code
+        _, thresholds = ask("GET", f"/patients/{pid}/thresholds")
+        return render_template("patient.html", pid=pid, cid=session.get("who"), latest=history[-1] if history else None,
+                               thresholds=thresholds, message=request.args.get("message", ""), refresh=REFRESH_SECONDS)
+
+    @app.post("/patient/<pid>/thresholds")
+    def change_limits(pid):
+        """The form on the patient page: the dashboard passes the change to the API, which decides."""
+        form = request.form
+        try:
+            body = {"limits": {form["vital"]: [float(form["low"]), float(form["high"])]}, "reason": form.get("reason", "")}
+        except ValueError:
+            return redirect(url_for("patient", pid=pid, message="Limits must be numbers"))
+        code, reply = ask("PUT", f"/patients/{pid}/thresholds", json=body)
+        message = "Saved" if code == 200 else f"Not saved ({code}): {'; '.join(reply.get('problems', [reply.get('why', '')]))}"
+        return redirect(url_for("patient", pid=pid, message=message))
+
+    @app.get("/chart/<pid>.png")
+    def chart(pid):
+        """A trend chart (requirement 8): the line breaks where data is missing; pages and reviews are marked."""
+        vital = request.args.get("vital", "spo2")
+        code, history = ask("GET", f"/patients/{pid}/readings")
+        if code != 200:
+            return Response(status=code)
+        _, thresholds = ask("GET", f"/patients/{pid}/thresholds")
+        fig, ax = plt.subplots(figsize=(7.5, 2.4))
+        if history:
+            times = pd.to_datetime([r["time"] for r in history])
+            values = series(history, vital)
+            ax.plot(times, values, color="#0B2545", lw=1.4)
+            if vital in thresholds["limits"]:
+                low, high = thresholds["limits"][vital]
+                ax.axhspan(low, high, color="#0F9B9B", alpha=0.12, label=f"{pid}'s own limits")
+            for level, style in [("page", dict(marker="v", color="#C0392B")), ("review", dict(marker="o", facecolors="none", edgecolors="#888888"))]:
+                marked = [(t, v) for t, v, r in zip(times, values, history) if r.get("level") == level]
+                if marked:
+                    ax.scatter(*zip(*marked), zorder=3, label=level, **style)
+            missing = sum(pd.isna(v) for v in values) / len(values)
+            ax.set_title(f"{pid} · {vital} · {missing:.0%} of readings missing this value", loc="left", fontsize=9)
+            ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+            if ax.get_legend_handles_labels()[0]:
+                ax.legend(frameon=False, fontsize=7, loc="lower left")
+        else:
+            ax.text(0.5, 0.5, "No readings yet", ha="center", va="center", transform=ax.transAxes)
+        buffer = io.BytesIO()
+        fig.tight_layout(); fig.savefig(buffer, format="png", dpi=110); plt.close(fig)
+        return Response(buffer.getvalue(), mimetype="image/png")
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "api": API_URL}
+
+    return app
+
+
+if __name__ == "__main__":
+    create_app().run(host="0.0.0.0", port=int(os.environ.get("PORT", 8080)))

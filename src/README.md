@@ -1,11 +1,3 @@
 # src/
 
-Code you use more than once, written as functions, like the Week 5 pipeline (`check_range`, `fill_short_gaps`, ...): the simulator, the API and the notebooks can then share it.
-
-In a notebook inside `notebooks/`, add the project folder to the path first:
-
-```python
-import sys
-sys.path.append("..")
-from src.cleaning import check_range
-```
+Not used in the final system. Shared logic lives with the service that owns it instead: validation in `app/rules.py`, the adapter in `app/seams.py`, limits and the safety net in `app/limits.py`, log-in in `app/auth.py`, risk groups in `app/risk.py`. The model experiments are in `experiments/` and `notebooks/`.

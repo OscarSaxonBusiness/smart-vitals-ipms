@@ -1,6 +1,7 @@
 # Never copy these into an image
 .git
 .env
+secrets
 data/private
 notebooks
 *.ipynb

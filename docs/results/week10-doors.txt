@@ -1,0 +1,22 @@
+Try the doors: http://localhost:8000  (30 Nov 2026 11:38)
+
+   STRIDE What was tried                                                Expect  Got  
+ok S      Read P004's history with no token                             401     401  
+ok S      Read P004 with only the Week 9 header X-Clinician-ID: C01     401     401  
+ok S      Send a reading with no token                                  401     401  
+ok S      Log in with a wrong password                                  401     401  
+ok D      6th wrong password in a row for one account                   429     429  
+ok T      Edit a phone's token to say 'clinician C01'                   401     401  
+ok S      A token signed with a different secret                        401     401  
+ok S      A correctly signed token that has run out                     401     401  
+ok T      P003's phone sends a reading for P012                         403     403  
+ok I      Clinician C02 reads C01's patient P004                        403     403  
+ok I      C02 lists C01's alerts                                        403     403  
+ok E      C02 changes P004's limits                                     403     403  
+ok E      Admin A01 reads P004's vitals (least privilege)               403     403  
+ok E      Phone P003 reads the access log                               403     403  
+ok R      Admin A01 reads the access log                                200     200  
+ok -      C01 reads own patient P004 (must still work)                  200     200  
+ok -      P003's phone sends its own reading (must still work)          200/201 201  
+
+17 of 17 doors behave as they should.

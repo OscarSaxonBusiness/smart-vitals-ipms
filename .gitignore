@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 .env
+secrets/
+*.db
 data/private/
 *.log
-*.db
