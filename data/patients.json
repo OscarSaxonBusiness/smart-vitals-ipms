@@ -2,101 +2,196 @@
  "P001": {
   "risk_level": 3,
   "diabetic": 0,
-  "clinician": "C02"
+  "clinician": "C02",
+  "age": 81,
+  "conditions": [
+   "heart failure",
+   "high blood pressure"
+  ],
+  "risk_group": "High"
  },
  "P002": {
   "risk_level": 1,
   "diabetic": 1,
-  "clinician": "C03"
+  "clinician": "C03",
+  "age": 54,
+  "conditions": [
+   "diabetes"
+  ],
+  "risk_group": "Low"
  },
  "P003": {
   "risk_level": 2,
   "diabetic": 0,
-  "clinician": "C04"
+  "clinician": "C04",
+  "age": 67,
+  "conditions": [
+   "copd"
+  ],
+  "risk_group": "Medium"
  },
  "P004": {
   "risk_level": 2,
   "diabetic": 0,
-  "clinician": "C01"
+  "clinician": "C01",
+  "age": 77,
+  "conditions": [
+   "high blood pressure"
+  ],
+  "risk_group": "Medium"
  },
  "P005": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C02"
+  "clinician": "C02",
+  "age": 42,
+  "conditions": [],
+  "risk_group": "Low"
  },
  "P006": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C03"
+  "clinician": "C03",
+  "age": 58,
+  "conditions": [
+   "high blood pressure"
+  ],
+  "risk_group": "Low"
  },
  "P007": {
   "risk_level": 1,
   "diabetic": 1,
-  "clinician": "C04"
+  "clinician": "C04",
+  "age": 61,
+  "conditions": [
+   "diabetes"
+  ],
+  "risk_group": "Low"
  },
  "P008": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C01"
+  "clinician": "C01",
+  "age": 35,
+  "conditions": [],
+  "risk_group": "Low"
  },
  "P009": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C02"
+  "clinician": "C02",
+  "age": 49,
+  "conditions": [],
+  "risk_group": "Low"
  },
  "P010": {
   "risk_level": 1,
   "diabetic": 1,
-  "clinician": "C03"
+  "clinician": "C03",
+  "age": 46,
+  "conditions": [
+   "diabetes"
+  ],
+  "risk_group": "Low"
  },
  "P011": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C04"
+  "clinician": "C04",
+  "age": 70,
+  "conditions": [
+   "high blood pressure"
+  ],
+  "risk_group": "Low"
  },
  "P012": {
   "risk_level": 3,
   "diabetic": 0,
-  "clinician": "C01"
+  "clinician": "C01",
+  "age": 72,
+  "conditions": [
+   "heart failure",
+   "copd"
+  ],
+  "risk_group": "High"
  },
  "P013": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C02"
+  "clinician": "C02",
+  "age": 29,
+  "conditions": [],
+  "risk_group": "Low"
  },
  "P014": {
   "risk_level": 2,
   "diabetic": 1,
-  "clinician": "C03"
+  "clinician": "C03",
+  "age": 63,
+  "conditions": [
+   "diabetes",
+   "high blood pressure"
+  ],
+  "risk_group": "Medium"
  },
  "P015": {
   "risk_level": 3,
   "diabetic": 0,
-  "clinician": "C04"
+  "clinician": "C04",
+  "age": 84,
+  "conditions": [
+   "heart failure"
+  ],
+  "risk_group": "High"
  },
  "P016": {
   "risk_level": 2,
   "diabetic": 0,
-  "clinician": "C01"
+  "clinician": "C01",
+  "age": 79,
+  "conditions": [
+   "copd"
+  ],
+  "risk_group": "Medium"
  },
  "P017": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C02"
+  "clinician": "C02",
+  "age": 51,
+  "conditions": [],
+  "risk_group": "Low"
  },
  "P018": {
   "risk_level": 1,
   "diabetic": 0,
-  "clinician": "C03"
+  "clinician": "C03",
+  "age": 38,
+  "conditions": [
+   "high blood pressure"
+  ],
+  "risk_group": "Low"
  },
  "P019": {
   "risk_level": 2,
   "diabetic": 0,
-  "clinician": "C04"
+  "clinician": "C04",
+  "age": 66,
+  "conditions": [
+   "copd",
+   "high blood pressure"
+  ],
+  "risk_group": "Medium"
  },
  "P020": {
   "risk_level": 3,
   "diabetic": 1,
-  "clinician": "C01"
+  "clinician": "C01",
+  "age": 78,
+  "conditions": [
+   "heart failure",
+   "diabetes"
+  ],
+  "risk_group": "High"
  }
 }

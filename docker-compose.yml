@@ -3,7 +3,9 @@ services:
   api:
     build: {context: ., dockerfile: app/Dockerfile}
     ports:
-      - "8000:8000"         # TODO: your port -> container port 8000
+      - "8000:8000"  # my port -> container port 8000
+    environment:
+      CHECK_ACCESS: "on"   # R5: clinicians see only their own patients
     volumes:
       - vitals-data:/data  # readings survive a restart
     healthcheck:           # is the API answering GET /health?
@@ -14,9 +16,18 @@ services:
   simulator:
     build: {context: ., dockerfile: simulator/Dockerfile}
     environment:
-      API_URL: http://api:8000   # TODO: a service's name is its address
+      API_URL: http://api:8000   # a service name is its address
       MINUTES: "30"
       FAULTS: "on"
+    depends_on:
+      api: {condition: service_healthy}
+
+  dashboard:               # R5, R8, R10: the clinician dashboard -> http://localhost:8501
+    build: {context: ., dockerfile: dashboard/Dockerfile}
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
     depends_on:
       api: {condition: service_healthy}
 

@@ -1,0 +1,22 @@
+{
+ "C01": {
+  "name": "Dr A. Patel",
+  "salt": "8a5f5f054588cdf6e94ecb8b0b80f7a4",
+  "hash": "9b664edfc470982665f2af4f8125bb148aa566361e0834a5ed0dd36b7de71ada"
+ },
+ "C02": {
+  "name": "Dr B. Okafor",
+  "salt": "4083063a0feb0aa49a11c132551a6792",
+  "hash": "6169e857fe0c48572238d3e97e4027b430f09f4ef3240dbbc3ddfc9cb08defa9"
+ },
+ "C03": {
+  "name": "Nurse C. Hughes",
+  "salt": "575933ca3e459d442a18120f4b88946c",
+  "hash": "8092a9f552a2b0c4a7fa52a22bbc938b9329e2ff362174d5311be36058ba4acc"
+ },
+ "C04": {
+  "name": "Dr D. Novak",
+  "salt": "22f5047d6e64770328a82310821332bc",
+  "hash": "b85cb68de85b4b1e94fe626c3aa6e57824d2cbe6ef0dbda1d6bba9c1c261aa19"
+ }
+}
