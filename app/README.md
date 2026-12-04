@@ -10,6 +10,8 @@ The API (Flask, port 8000). Start it with `python -m app.main` (after `python -m
 | `limits.py` | Per-patient limits: page, review or nothing; **my rule safety net** (`red_flags`) | Week 9 starter + mine (ADR 4) |
 | `rules.py` | Sensor limits (systolic widened to 40: ADR 2), duplicate check, alert contents, status codes | Week 8 class project |
 | `risk.py` | **R1:** Low / Medium / High from conditions, age 75+ and paging history | Mine |
+| `explain.py` | **Why this alert?** The vitals that change the model's answer, or the most unusual vitals for an anomaly review | Mine |
+| `model_wrapper.py` | The improved model's tuned Critical threshold (ADR 7) | Mine |
 | `healthcheck.py` | Used by Docker to check the API is up | Course starter |
 
-Settings come from environment variables (top of `main.py`): `SEAM` (`adapter`), `ALERTING` (`personal`), `SAFETY_NET` (`on`), `TOKEN_MINUTES` (15). The API refuses to start without `SECRET_KEY`, or if the model file does not match its recorded SHA-256.
+Settings come from environment variables (top of `main.py`): `MODEL_PATH` (`models/improved_model.joblib`), `SEAM` (`adapter`), `ALERTING` (`personal`), `SAFETY_NET` (`on`), `ANOMALY` (`on`), `SILENCE_MINUTES` (10), `TOKEN_MINUTES` (15). The API refuses to start without `SECRET_KEY`, or if either model file does not match its recorded SHA-256. `GET /patients` also reports each patient's silence (minutes since the last reading, and since the last SpO2).

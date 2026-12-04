@@ -16,7 +16,7 @@ Option 3 (`app/auth.py`): passwords stored only as PBKDF2-SHA256 fingerprints wi
 
 ## Evidence
 - `python -m tools.try_the_doors` against the running API: **17 of 17 doors** behave as they should (`docs/results/week10-doors.txt`): no token, the old header, an edited token, a token signed with another key, an expired token: all 401; another clinician's patient, another phone's patient, admin reading vitals: all 403.
-- 55 automatic tests pass, including the 16 Week 10 tests.
+- 61 automatic tests pass, including the 16 Week 10 tests.
 
 ## Consequences
 - **Better:** identity comes only from a token the API signed; least privilege by default; an audit trail of refusals.

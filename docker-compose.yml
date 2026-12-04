@@ -39,6 +39,7 @@ services:
       SEED_PASSWORD: ${SEED_PASSWORD:-}            # C01's demo password, to set P004's and P012's limits
       DEVICE_KEYS_PATH: /run/secrets/device_keys   # each phone logs in with its own key
       SPEED: "0.2"
+      OUTAGE: "P016@18"    # my addition: P016's phone stops sending at 09:18, to show the silence alarm
     secrets: [device_keys]   # each phone's own key
     depends_on:
       api: {condition: service_healthy}

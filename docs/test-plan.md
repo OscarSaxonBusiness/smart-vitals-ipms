@@ -1,6 +1,6 @@
 # Test plan (Output 4)
 
-Every requirement has at least one test. Automatic tests run with `python -m pytest`: **55 tests, all passing** on 30 November 2026 (Week 8 API 9, containers 5, model 2, simulator 1, Week 9 14, Week 10 16, mine 8). End-to-end runs: `python -m app.main` + `python -m simulator.send_readings` (results in `docs/results/end_to_end.md`).
+Every requirement has at least one test. Automatic tests run with `python -m pytest`: **61 tests, all passing** on 30 November 2026 (Week 8 API 9, containers 5, model 2, simulator 1, Week 9 14, Week 10 16, mine 14). End-to-end runs: `python -m app.main` + `python -m simulator.send_readings` (results in `docs/results/end_to_end.md`).
 
 | ID | Requirement | What I do | Expected | Result and evidence | Pass? |
 |---|---|---|---|---|---|
@@ -19,6 +19,10 @@ Every requirement has at least one test. Automatic tests run with `python -m pyt
 | T13 | R11 | `docker compose up --build` | API, dashboard and simulator start; secrets only where needed | Week 8 and 10 container tests; my run on 23 Nov (Milestone 1) | Pass (re-run for Milestone 3 on my laptop) |
 | T14 | R1 | Group patients by conditions, age and paging history | Correct group; 3 pages move a patient up | `test_risk_groups_from_conditions_and_age`, `test_page_history_raises_risk`, `test_patient_list_shows_risk_group_and_history_moves_it`, `test_every_patient_group_matches_the_models_risk_level` | Pass |
 | T15 | R3, R4 | Single-vital emergencies (glucose 45, SpO2 80) | Paged even though the model says Normal or Warning, unless a personal range covers that vital | `test_safety_net_pages_a_single_vital_emergency`, `test_safety_net_respects_a_personal_range`; end to end: missed Critical 12 → 1, false pages 3 → 3 | Pass |
+| T17 | R3 | Retrain with augmentation and a tuned threshold; probe one vital at a time | Recall ≥ 0.90 on unseen patients; 0 blind spots | 0.919, 17 missed (was 22); 0 blind spots (was 13); `test_improved_model_has_no_single_vital_blind_spots`, `test_improved_model_pages_a_hypo_by_itself`; `docs/results/improved_model.md` | Pass |
+| T18 | R3, R9 | Unsupervised detector on unseen patients; a reading the model calls Warning but is very unusual | Flags mostly abnormal readings; becomes a review, never a page; can be switched off | 96% of flagged readings abnormal, 0.8% of Normal flagged, 8 of 17 misses caught; `test_unusual_reading_becomes_a_review_not_a_page`, `test_anomaly_detector_can_be_switched_off` | Pass |
+| T19 | R4, R8 | A Critical reading pages | The alert says why, naming the vitals | `test_a_page_says_why`; dashboard "because of spo2 84 %" | Pass |
+| T20 | R9 | A phone stops sending; an oximeter stops reporting SpO2 | Patient flagged as silent after 10 minutes; never-seen patients flagged too | `test_silence_alarm_flags_a_quiet_patient`; end to end with `OUTAGE=P016@18`: "Silent 12 min" | Pass |
 | T16 | R5, R7 | A swapped model file; no SECRET_KEY; secrets in Git | API refuses to start; secrets ignored | `test_api_refuses_a_swapped_model`, `test_api_needs_a_real_secret_key`, `test_secrets_stay_out_of_git_and_images` | Pass |
 
 ## Bugs found by testing
@@ -27,4 +31,4 @@ Every requirement has at least one test. Automatic tests run with `python -m pyt
 | Real Critical blood pressures (54 to 59) rejected as sensor errors | End-to-end run (Milestone 1) | Systolic limit 60 → 40 (ADR 2) | End-to-end summary: "Real readings rejected as impossible: 0" |
 | Simulator container crashed: `[python,: not found` | `docker compose up` | Removed the comment after `CMD` in `simulator/Dockerfile` | `docker compose up` |
 | App 2.0 readings silently lost their SpO2 | Seam fault test (T11) | Adapter + strict contract (Week 9) | Week 9 seam tests |
-| Model calls glucose 45 Normal and SpO2 80 Warning | `tools.probe_model` | Rule safety net (ADR 4) | `test_safety_net_pages_a_single_vital_emergency` |
+| Model calls glucose 45 Normal and SpO2 80 Warning | `tools.probe_model` | Rule safety net (ADR 4), then retraining with single-vital examples (ADR 7) | `test_safety_net_pages_a_single_vital_emergency`, `test_improved_model_has_no_single_vital_blind_spots` |

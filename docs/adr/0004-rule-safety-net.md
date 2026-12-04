@@ -1,6 +1,6 @@
 # ADR 4: A rule safety net pages the model's single-vital blind spots
 
-**Status:** accepted
+**Status:** accepted; since ADR 7 the model itself has no single-vital blind spots, so the net is now a second layer of defence
 **Date:** 30 Nov 2026
 
 ## Context

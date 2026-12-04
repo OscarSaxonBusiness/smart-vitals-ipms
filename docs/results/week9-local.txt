@@ -3,11 +3,11 @@ API settings: seam = adapter, alerting = personal, log-in required
 Phones logged in: 20 of 20
 C01 sets P004's limits {'spo2': [85, 100]}: 200
 C01 sets P012's limits {'heart_rate': [50, 100]}: 200
-Sent 614 readings in 9.5 s (64 per second)
+Sent 614 readings in 24.3 s (25 per second)
 Replies: {'200': 12, '201': 589, '401': 1, '422': 12}
-Pages: 80 (false: 3) | reviews: 0 | Critical readings with no page: 1
-Pages per clinician: {'C01': 22, 'C02': 14, 'C03': 19, 'C04': 25}
+Pages: 81 (false: 4) | reviews: 24 | Critical readings with no page: 1
+Pages per clinician: {'C01': 22, 'C02': 15, 'C03': 19, 'C04': 25}
 Stored with SpO2 missing: 6 of 589
 Real readings rejected as impossible: 0
 Refused (401/403): 1 (the stranger P099 has no phone key, so its readings get 401)
-Response time: median 14.7 ms, p95 21.4 ms
+Response time: median 31.8 ms, p95 93.9 ms

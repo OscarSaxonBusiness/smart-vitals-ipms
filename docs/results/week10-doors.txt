@@ -1,4 +1,4 @@
-Try the doors: http://localhost:8000  (30 Nov 2026 11:38)
+Try the doors: http://localhost:8000  (30 Nov 2026 13:29)
 
    STRIDE What was tried                                                Expect  Got  
 ok S      Read P004's history with no token                             401     401  

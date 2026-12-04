@@ -1,6 +1,6 @@
 # ADR 6: Keep the random forest, with the safety net, after a trust scorecard
 
-**Status:** accepted
+**Status:** accepted; the forest was then retrained in ADR 7
 **Date:** 30 Nov 2026
 
 ## Context

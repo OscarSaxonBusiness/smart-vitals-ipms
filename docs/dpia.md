@@ -48,10 +48,10 @@ MedLink's DPO and Caldicott Guardian; the clinical safety officer (DCB0129/DCB01
 
 | Risk | Measure | Effect on the risk | Evidence |
 |---|---|---|---|
-| Missed emergency | Adapter + strict contract; rule safety net; per-patient limits; "No oxygen data" flag | High → Medium | Missed Critical 28 → 1 end to end (ADR 4); seam test (`docs/results/end_to_end.md`) |
+| Missed emergency | Adapter + strict contract; improved model (ADR 7); rule safety net; per-patient limits; anomaly reviews; silence alarm; "No oxygen data" flag | High → Medium | Missed Critical 28 → 1 end to end; model recall 0.919; seam test (`docs/results/end_to_end.md`) |
 | Unauthorised access | Tokens, roles and ownership checks; access log; lockout | Medium → Low | 17 of 17 doors; 16 Week 10 tests |
 | Alarm fatigue | Validation and de-duplication; personal ranges turn some pages into reviews | Medium → Low | 0 duplicate pages; 3 false pages in 614 readings |
-| Unfair performance | Recall checked per group; safety net for glucose | Medium → Medium (monitor) | Diabetes recall 0.69 (one split) / 0.88 (5 folds) |
+| Unfair performance | Recall checked per group; retraining (ADR 7); safety net for glucose | Medium → Low (monitor) | Diabetes recall 0.88 → 0.94 (5 folds) |
 | Digital exclusion | Loan a phone/gateway; phone support; a non-app route | Medium → Low (if funded) | Not built: a MedLink service decision |
 | Breach | Secrets outside Git and images; passwords only as fingerprints; model fingerprint | Medium → Low | `test_secrets_stay_out_of_git_and_images`; `test_api_refuses_a_swapped_model` |
 

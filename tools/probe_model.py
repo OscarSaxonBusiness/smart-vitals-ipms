@@ -40,5 +40,7 @@ def probe(model, features, risk_level=2, diabetic=1):
 
 if __name__ == "__main__":
     warnings.filterwarnings("ignore", message="X does not have valid feature names")
-    path = ROOT / "models" / "first_model.joblib"
+    import sys
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "models" / "improved_model.joblib"   # ADR 7: the deployed model
+    print(f"Model: {path.name}")
     probe(joblib.load(path), json.loads(path.with_suffix(".json").read_text())["features"])

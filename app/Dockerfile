@@ -12,7 +12,7 @@ COPY app/ app/
 COPY models/ models/
 COPY data/patients.json data/patients.json
 
-ENV MODEL_PATH=/service/models/first_model.joblib \
+ENV MODEL_PATH=/service/models/improved_model.joblib \
     PATIENTS_PATH=/service/data/patients.json \
     DB_PATH=/data/smart_vitals.db
 

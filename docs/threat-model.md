@@ -1,6 +1,6 @@
 # Threat model: Smart Vitals (Milestone 3)
 
-Evidence comes from `pytest` (55 tests) and `docs/results/week10-doors.txt` (`python -m tools.try_the_doors`, 17 of 17 doors as expected). All data is simulated.
+Evidence comes from `pytest` (61 tests) and `docs/results/week10-doors.txt` (`python -m tools.try_the_doors`, 17 of 17 doors as expected). All data is simulated.
 
 ## 1 · What we protect
 
@@ -10,7 +10,7 @@ Evidence comes from `pytest` (55 tests) and `docs/results/week10-doors.txt` (`py
 | Per-patient limits and their audit log | A wrong limit silences or floods alerts | Change: only the patient's own clinician, with a reason; every change is kept with who, when, before and after |
 | Accounts, passwords and tokens | Whoever holds them acts as that clinician or phone | Passwords: nobody (only salted PBKDF2 fingerprints are stored in `secrets/users.json`). Tokens: the person they were issued to, for 15 minutes |
 | `SECRET_KEY`, `DASHBOARD_SECRET`, phone keys | With `SECRET_KEY` anyone can make a valid token for anyone | Only the services that need them: `.env` and compose secrets, never in Git or an image |
-| The model file | A swapped model could hide every Critical | The API checks its SHA-256 against `models/first_model.json` before loading, and refuses to start if it differs |
+| The model files | A swapped model could hide every Critical | The API checks the SHA-256 of both the classifier (`models/improved_model.json`) and the anomaly detector (`models/anomaly_model.json`) before loading, and refuses to start if either differs |
 
 ## 2 · Data flows and trust boundaries
 
@@ -25,7 +25,7 @@ flowchart LR
   subgraph MEDLINK["MedLink's containers (trusted)"]
     dash["Dashboard :8080"] -->|"Bearer token"| api["API :8000"]
     api --> db[("SQLite volume: readings, alerts, limits, audit, access log")]
-    model[["first_model.joblib (SHA-256 checked)"]] --> api
+    model[["improved_model + anomaly_model (SHA-256 checked)"]] --> api
     secrets[["SECRET_KEY, users.json, phone keys"]] -.-> api
   end
   phone ==>|"TRUST BOUNDARY 1: phone key -> token; reading JSON"| api

@@ -26,6 +26,25 @@ Every run: `python -m app.main` with a fresh database, then `python -m simulator
 
 Full summary of the default run: [`week9-local.txt`](week9-local.txt). Median response 14.7 ms, p95 21.4 ms.
 
+## 2b · After improving the model (ADR 7), adding the anomaly detector (ADR 8) and the silence alarm
+
+Same 614 readings. "Model only" = `ALERTING=model`, no safety net, no detector.
+
+| Design | Pages | False pages | Critical readings with no page | Reviews |
+|---|---|---|---|---|
+| Old model only | 53 | 3 | 28 | 0 |
+| **New model only** | 85 | 19 | **12** | 0 |
+| Old model + own limits | 69 | 3 | 12 | 0 |
+| **New model + own limits** (no safety net) | 81 | 4 | **1** | 15 |
+| Old model + own limits + safety net | 80 | 3 | 1 | 0 |
+| **Deployed: new model + own limits + safety net + anomaly detector** | **81** | **4** | **1** | **24** |
+
+- The new model on its own halves the missed emergencies (28 → 12). With the clinicians' own limits it reaches 1 missed **without** the safety net, which the old model needed; the net is now a second layer.
+- The new model calls P004's usual SpO2 of 88-92% Critical (the general rule), so her own range turns those into **reviews**: that is most of the 15 reviews, and why "model only" has 19 false pages.
+- The anomaly detector adds 9 reviews and no pages.
+- Median response 31.8 ms (p95 93.9 ms): slower than 14.7 ms, because each alert now runs a few extra predictions to explain itself.
+- **Silence alarm:** with `OUTAGE=P016@18` (P016's phone stops at 09:18), 601 readings arrive and the dashboard flags "P016 · Silent 12 min" at the end of the run ([`dashboard_clinician.png`](dashboard_clinician.png)).
+
 ## 3 · Polling (Week 9 Task E)
 
 The dashboard asks the API again every `REFRESH_SECONDS`. I chose **10 seconds**: a page reaches the screen in about 5 s on average and at worst 10 s, which is well inside the time a clinician needs to act, and 4 clinicians make 4 × 86,400 / 10 = **34,560 requests a day**. At 2 seconds that would be 172,800 a day for a few seconds' gain; for 2,000 clinicians at 10 s it would be 17.3 million a day, at which point push (Server-Sent Events) would be cheaper than polling.
@@ -36,5 +55,5 @@ The dashboard asks the API again every `REFRESH_SECONDS`. I chose **10 seconds**
 
 ## 5 · Screenshots
 
-- Clinician page (C01): [`dashboard_clinician.png`](dashboard_clinician.png): risk groups, latest status, missing SpO2, own limits, pages and the reason for each alert.
+- Clinician page (C01): [`dashboard_clinician.png`](dashboard_clinician.png): risk groups, latest status, the silence alarm (P016), missing SpO2, own limits, pages, and why each alert fired ("model: Critical · because of spo2 92.1 %, temperature 38.7 °C").
 - Patient page (P004): [`dashboard_patient.png`](dashboard_patient.png): SpO2 and heart-rate trends with pages marked, P004's own range shaded, the limits form and the audit log.

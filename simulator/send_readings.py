@@ -13,6 +13,8 @@ Settings (environment variables):
   SEED_PASSWORD     C01's password, for SEED_LIMITS (on your own machine it comes from .env)
   DEVICE_KEYS_PATH  the phones' keys (default: secrets/device_keys.json; in compose, a secret)
   SPEED        seconds to wait between readings; 0 = as fast as possible (default: 0)
+  OUTAGE       my addition: "P016@18" = P016's phone stops sending from minute 18 (a flat battery), to show the
+               silence alarm; "P016@10-20" = only from minute 10 to 20 (default: off)
 """
 import json
 import os
@@ -31,6 +33,7 @@ FAULTS = os.environ.get("FAULTS", "on") == "on"
 APP_V2 = os.environ.get("APP_V2", "on") == "on"
 SEED_LIMITS = os.environ.get("SEED_LIMITS", "on") == "on"
 SPEED = float(os.environ.get("SPEED", 0))
+OUTAGE = os.environ.get("OUTAGE", "")
 ROOT = Path(__file__).resolve().parents[1]
 for line in (ROOT / ".env").read_text().splitlines() if (ROOT / ".env").exists() else []:      # running on your own machine
     if "=" in line and not line.lstrip().startswith("#"):
@@ -120,6 +123,11 @@ def make_readings(seed=8):
                 out.append((arrives + timedelta(seconds=10), r, truth, "resend"))
     if FAULTS:
         out.append((start, {**out[0][1], "reading_id": "P099-001", "patient_id": "P099"}, "unknown", "stranger"))
+    if OUTAGE:                                                   # my addition: one phone goes quiet (silence alarm)
+        pid, _, span = OUTAGE.partition("@")
+        first, _, last = span.partition("-")
+        off = range(int(first), int(last) if last else MINUTES)
+        out = [x for x in out if not (x[1]["patient_id"] == pid and int(x[1]["reading_id"][-3:]) - 1 in off)]
     return [(r, truth, fault) for _, r, truth, fault in sorted(out, key=lambda x: x[0])]
 
 

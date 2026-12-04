@@ -32,3 +32,5 @@
 - Vitals are independent random numbers around a baseline, apart from the unwell spells. Real bodies are more connected: movement, sleep, medication and skin tone (which affects SpO2 sensors) are not represented.
 - Only four conditions and no ethnicity, sex or medication, so the fairness check can only compare risk levels and diabetes.
 - 60 training patients is small; scores could change with a different set of simulated patients.
+- **16 of the 210 Critical readings in `demo_vitals.csv` show no visible sign of being Critical**: the vital that made them Critical is missing (a dropout after labelling). No model can learn these; 12 of the 17 readings the improved model misses are among them.
+- For ADR 7 the training folds are extended with 800 synthetic readings (a calm reading with one vital moved, labelled by the same rule). They are never used for testing.
