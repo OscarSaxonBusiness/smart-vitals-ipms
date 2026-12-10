@@ -1,0 +1,11 @@
+# Never copy these into an image
+.git
+.env
+secrets
+data/private
+notebooks
+*.ipynb
+docs
+__pycache__
+.pytest_cache
+*.db

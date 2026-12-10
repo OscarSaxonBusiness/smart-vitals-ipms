@@ -1,0 +1,22 @@
+{
+  "target": "status",
+  "labels": [
+    "Critical",
+    "Normal",
+    "Warning"
+  ],
+  "features": [
+    "risk_level",
+    "diabetic",
+    "heart_rate",
+    "spo2",
+    "systolic_bp",
+    "diastolic_bp",
+    "temperature",
+    "glucose"
+  ],
+  "trained_on": "demo_vitals.csv (1800 readings, 60 patients) + 800 augmented single-vital readings",
+  "critical_threshold": 0.4,
+  "made_by": "python -m experiments.improve_model",
+  "sha256": "9c8b704f5cbecd9ba11aab52dde3ec1a69de21890cfc40b82d9a09ceaac00928"
+}

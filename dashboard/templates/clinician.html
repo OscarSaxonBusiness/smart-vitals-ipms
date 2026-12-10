@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="{{ refresh }}">{% endblock %}
+{% block title %}{{ cid }} · Smart Vitals{% endblock %}
+{% block where %}Clinician {{ cid }} · this page asks the API again every {{ refresh }} s{% endblock %}
+{% block body %}
+<div class="chips">
+  <div class="chip"><b>{{ patients|length }}</b>patients</div>
+  <div class="chip"><b>{{ pages }}</b>pages</div>
+  <div class="chip"><b>{{ patients|selectattr("no_oxygen")|list|length }}</b>with no oxygen data</div>
+  <div class="chip"><b>{{ patients|selectattr("silent")|list|length }}</b>silent 10+ min</div>
+</div>
+
+<h2>My patients</h2>
+<div class="card"><table>
+  <tr><th>Patient</th><th>Risk</th><th>Latest status</th><th>Last reading</th><th>Missing SpO2</th><th>Own limits</th><th>Pages</th><th>Condition</th></tr>
+  {% for p in patients %}
+  <tr>
+    <td><a href="/patient/{{ p.patient_id }}">{{ p.patient_id }}</a></td>
+    <td><span class="badge {{ p.risk_group }}" title="{{ p.risk_points }} points: {{ p.conditions|join(', ') or 'no conditions' }}{% if p.age %}, age {{ p.age }}{% endif %}">{{ p.risk_group }}</span></td>
+    <td>{% if p.latest_status %}<span class="badge {{ p.latest_status }}">{{ p.latest_status }}</span>{% else %}<span class="muted">no readings</span>{% endif %}</td>
+    <td>{{ (p.latest_time or "")[11:16] }}{% if p.silent %}<br><span class="flag">{% if p.silent_minutes is none %}No readings{% elif p.silent_minutes >= 10 %}Silent {{ p.silent_minutes }} min{% elif p.spo2_silent_minutes is none %}No SpO2 at all{% else %}No SpO2 for {{ p.spo2_silent_minutes }} min{% endif %}</span>{% endif %}</td>
+    <td>{% if p.no_oxygen %}<span class="flag">No oxygen data ({{ (p.missing_spo2 * 100)|round|int }}%)</span>{% elif p.missing_spo2 is not none %}{{ (p.missing_spo2 * 100)|round|int }}%{% endif %}</td>
+    <td>{% for v, lim in p.limits.items() %}{{ v }} {{ lim[0] }}–{{ lim[1] }}<br>{% endfor %}</td>
+    <td>{{ p.pages }}</td>
+    <td class="muted">{{ p.conditions|join(", ") or "none" }}{% if p.age %} · age {{ p.age }}{% endif %}{% if p.condition %}<br>{{ p.condition }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="muted">Risk group (R1) = condition points + 1 if aged 75 or over + 2 if paged 3 or more times. 0–1 Low, 2–3 Medium, 4 or more High.</p>
+
+<h2>Latest alerts</h2>
+<div class="card"><table>
+  <tr><th>Time</th><th>Patient</th><th>Level</th><th>Status</th><th>Why</th><th>SpO2</th><th>Heart rate</th><th>Systolic</th><th>Glucose</th></tr>
+  {% for a in alerts %}
+  <tr>
+    <td>{{ a.time[11:16] }}</td><td><a href="/patient/{{ a.patient_id }}">{{ a.patient_id }}</a></td>
+    <td><span class="badge {{ a.level }}">{{ a.level }}</span></td><td>{{ a.status }}</td><td class="muted">{{ a.reason or "" }}</td>
+    <td>{{ a.vitals.spo2 if a.vitals.spo2 is not none else "missing" }}</td><td>{{ a.vitals.heart_rate if a.vitals.heart_rate is not none else "missing" }}</td><td>{{ a.vitals.systolic_bp if a.vitals.systolic_bp is not none else "missing" }}</td><td>{{ a.vitals.glucose if a.vitals.glucose is not none else "" }}</td>
+  </tr>
+  {% else %}<tr><td colspan="9" class="muted">No alerts.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

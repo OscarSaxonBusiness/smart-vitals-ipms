@@ -1,0 +1,42 @@
+{
+  "target": "status",
+  "labels": [
+    "Critical",
+    "Normal",
+    "Warning"
+  ],
+  "features": [
+    "risk_level",
+    "diabetic",
+    "heart_rate",
+    "spo2",
+    "systolic_bp",
+    "diastolic_bp",
+    "temperature",
+    "glucose"
+  ],
+  "example_row": {
+    "risk_level": 1.0,
+    "diabetic": 0.0,
+    "heart_rate": 58.0,
+    "spo2": 97.3,
+    "systolic_bp": 108.0,
+    "diastolic_bp": 82.0,
+    "temperature": 37.1,
+    "glucose": null
+  },
+  "sha256": "e9f2f8bff825c85b4afe7b435a0eecbd9725599bee876382c95e4823ecb19aac",
+  "scorecard": {
+    "Valid & reliable: recall for Critical": 0.797,
+    "Valid & reliable: precision for Critical": 0.904,
+    "Valid & reliable: balanced accuracy": 0.8,
+    "Fair: recall, no diabetes (30 Critical)": 0.933,
+    "Fair: recall, diabetes (29 Critical)": 0.655,
+    "Fair: recall, risk level 1 / 2 / 3": "0.77 / 0.77 / 0.83",
+    "Safe: recall when SpO2 drops out": 0.881,
+    "Transparent: 'at least 80% sure' Critical: readings, share right": "45, 0.98",
+    "Explainable: the 3 inputs it leans on most": "spo2, heart_rate, systolic_bp",
+    "Efficient: ms to classify 1,000 readings": "10.2",
+    "Efficient: file size (KB)": "1,035"
+  }
+}

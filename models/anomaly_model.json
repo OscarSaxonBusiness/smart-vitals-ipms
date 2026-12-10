@@ -1,0 +1,14 @@
+{
+  "kind": "IsolationForest (unsupervised: trained without labels)",
+  "features": [
+    "heart_rate",
+    "spo2",
+    "systolic_bp",
+    "diastolic_bp",
+    "temperature"
+  ],
+  "threshold": -0.5000795239009351,
+  "flag_share": 0.15,
+  "made_by": "python -m experiments.anomaly_model",
+  "sha256": "34f383e5d052def9a8e080d67d4266d7beb826306d4bd3b37a946d19cab43fb0"
+}

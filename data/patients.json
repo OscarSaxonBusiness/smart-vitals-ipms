@@ -1,0 +1,179 @@
+{
+ "P001": {
+  "risk_level": 3,
+  "diabetic": 0,
+  "clinician": "C02",
+  "age": 81,
+  "conditions": [
+   "heart failure",
+   "high blood pressure"
+  ]
+ },
+ "P002": {
+  "risk_level": 1,
+  "diabetic": 1,
+  "clinician": "C03",
+  "age": 54,
+  "conditions": [
+   "diabetes"
+  ]
+ },
+ "P003": {
+  "risk_level": 2,
+  "diabetic": 0,
+  "clinician": "C04",
+  "age": 67,
+  "conditions": [
+   "copd"
+  ]
+ },
+ "P004": {
+  "risk_level": 2,
+  "diabetic": 0,
+  "clinician": "C01",
+  "condition": "COPD with hypercapnic respiratory failure: prescribed target SpO2 88 to 92% (simulated)",
+  "age": 68,
+  "conditions": [
+   "copd"
+  ]
+ },
+ "P005": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C02",
+  "age": 42,
+  "conditions": []
+ },
+ "P006": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C03",
+  "age": 58,
+  "conditions": [
+   "high blood pressure"
+  ]
+ },
+ "P007": {
+  "risk_level": 1,
+  "diabetic": 1,
+  "clinician": "C04",
+  "age": 61,
+  "conditions": [
+   "diabetes"
+  ]
+ },
+ "P008": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C01",
+  "age": 35,
+  "conditions": []
+ },
+ "P009": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C02",
+  "age": 49,
+  "conditions": []
+ },
+ "P010": {
+  "risk_level": 1,
+  "diabetic": 1,
+  "clinician": "C03",
+  "age": 46,
+  "conditions": [
+   "diabetes"
+  ]
+ },
+ "P011": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C04",
+  "age": 70,
+  "conditions": [
+   "high blood pressure"
+  ]
+ },
+ "P012": {
+  "risk_level": 3,
+  "diabetic": 0,
+  "clinician": "C01",
+  "condition": "Two weeks after heart surgery: cardiologist asks for a page if heart rate is over 100 (simulated)",
+  "age": 72,
+  "conditions": [
+   "recent heart surgery",
+   "high blood pressure"
+  ]
+ },
+ "P013": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C02",
+  "age": 29,
+  "conditions": []
+ },
+ "P014": {
+  "risk_level": 2,
+  "diabetic": 1,
+  "clinician": "C03",
+  "age": 63,
+  "conditions": [
+   "diabetes",
+   "high blood pressure"
+  ]
+ },
+ "P015": {
+  "risk_level": 3,
+  "diabetic": 0,
+  "clinician": "C04",
+  "age": 84,
+  "conditions": [
+   "heart failure"
+  ]
+ },
+ "P016": {
+  "risk_level": 2,
+  "diabetic": 0,
+  "clinician": "C01",
+  "age": 79,
+  "conditions": [
+   "copd"
+  ]
+ },
+ "P017": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C02",
+  "age": 51,
+  "conditions": []
+ },
+ "P018": {
+  "risk_level": 1,
+  "diabetic": 0,
+  "clinician": "C03",
+  "age": 38,
+  "conditions": [
+   "high blood pressure"
+  ]
+ },
+ "P019": {
+  "risk_level": 2,
+  "diabetic": 0,
+  "clinician": "C04",
+  "age": 66,
+  "conditions": [
+   "copd",
+   "high blood pressure"
+  ]
+ },
+ "P020": {
+  "risk_level": 3,
+  "diabetic": 1,
+  "clinician": "C01",
+  "age": 78,
+  "conditions": [
+   "heart failure",
+   "diabetes"
+  ]
+ }
+}

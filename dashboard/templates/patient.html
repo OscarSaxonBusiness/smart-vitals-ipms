@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ pid }} · Smart Vitals{% endblock %}
+{% block where %}Patient {{ pid }} · <a href="/clinician/{{ cid }}">back to my patients</a>{% endblock %}
+{% block body %}
+{% if message %}<div class="message">{{ message }}</div>{% endif %}
+<h2>Latest reading</h2>
+<div class="card">
+  {% if latest %}
+  <span class="badge {{ latest.status }}">{{ latest.status }}</span> at {{ latest.time[11:16] }} ·
+  SpO2 {{ latest.spo2 if latest.spo2 is not none else "missing" }} · heart rate {{ latest.heart_rate if latest.heart_rate is not none else "missing" }} ·
+  systolic {{ latest.systolic_bp if latest.systolic_bp is not none else "missing" }} · temperature {{ latest.temperature if latest.temperature is not none else "missing" }}
+  {% else %}<span class="muted">No readings yet.</span>{% endif %}
+</div>
+
+<h2>Trends</h2>
+<div class="card">
+  <img src="/chart/{{ pid }}.png?vital=spo2" alt="SpO2 trend for {{ pid }}">
+  <img src="/chart/{{ pid }}.png?vital=heart_rate" alt="Heart rate trend for {{ pid }}">
+</div>
+
+<h2>This patient's own alert limits (requirement 10)</h2>
+<div class="card">
+  <p>{% for v, lim in thresholds.limits.items() %}<b>{{ v }}</b>: page outside {{ lim[0] }} to {{ lim[1] }}<br>{% else %}<span class="muted">None set: the model decides alone.</span>{% endfor %}</p>
+  <form method="post" action="/patient/{{ pid }}/thresholds">
+    <label>Vital <select name="vital">{% for v in ["spo2", "heart_rate", "systolic_bp", "temperature", "glucose"] %}<option>{{ v }}</option>{% endfor %}</select></label>
+    <label>Low <input name="low" size="5" required></label>
+    <label>High <input name="high" size="5" required></label><br>
+    <label>Reason (goes in the audit log)<br><textarea name="reason"></textarea></label><br>
+    <button type="submit">Save limits</button>
+  </form>
+</div>
+
+<h2>Changes (audit log)</h2>
+<div class="card"><table>
+  <tr><th>When (UTC)</th><th>Who</th><th>Before</th><th>After</th><th>Reason</th></tr>
+  {% for c in thresholds.changes %}
+  <tr><td>{{ c.time[:16].replace("T", " ") }}</td><td>{{ c.clinician_id }}</td><td>{{ c.old }}</td><td>{{ c.new }}</td><td>{{ c.reason }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No changes.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
